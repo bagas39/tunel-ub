@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: "[your-service-name]"
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: RELAY_USER
+        sync: false
+      - key: RELAY_PASS
+        sync: false
+      - key: CLIENT_USER
+        sync: false
+      - key: CLIENT_PASS
+        sync: false
+      - key: RELAY_PATH
+        value: /sync
+      - key: WS_PATH
+        value: /ws
+      - key: LOG_LEVEL
+        value: warn

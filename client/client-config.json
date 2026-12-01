@@ -1,0 +1,138 @@
+{
+  "remarks": "Split Route",
+  "log": {
+    "loglevel": "warning"
+  },
+  "fakedns": [
+    {
+      "ipPool": "198.18.0.0/15",
+      "poolSize": 65535
+    }
+  ],
+  "dns": {
+    "servers": [
+      {
+        "address": "fakedns",
+        "domains": [
+          "domain:[target-domain]"
+        ]
+      },
+      "https+local://1.1.1.1/dns-query",
+      "https+local://8.8.8.8/dns-query"
+    ]
+  },
+  "inbounds": [
+    {
+      "tag": "socks",
+      "port": 10808,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "fakedns"
+        ],
+        "routeOnly": false
+      },
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      }
+    },
+    {
+      "tag": "http",
+      "port": 10809,
+      "listen": "127.0.0.1",
+      "protocol": "http",
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "fakedns"
+        ],
+        "routeOnly": false
+      },
+      "settings": {}
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "settings": {}
+    },
+    {
+      "tag": "relay-link",
+      "protocol": "socks",
+      "settings": {
+        "servers": [
+          {
+            "address": "[your-domain]",
+            "port": 443,
+            "users": [
+              {
+                "user": "[client-user]",
+                "pass": "[client-pass]"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "[your-domain]",
+          "allowInsecure": false
+        },
+        "wsSettings": {
+          "path": "/ws",
+          "host": "[your-domain]"
+        }
+      }
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole",
+      "settings": {
+        "response": {
+          "type": "http"
+        }
+      }
+    },
+    {
+      "tag": "dns-out",
+      "protocol": "dns"
+    }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "type": "field",
+        "inboundTag": [
+          "socks"
+        ],
+        "port": "53",
+        "outboundTag": "dns-out"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "domain:[target-domain]"
+        ],
+        "outboundTag": "relay-link"
+      },
+      {
+        "type": "field",
+        "ip": [
+          "198.18.0.0/15"
+        ],
+        "outboundTag": "relay-link"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+.env
+**/.env
+client/*-local.json
+client/*.local.json
+*.log
+.DS_Store
+Thumbs.db
